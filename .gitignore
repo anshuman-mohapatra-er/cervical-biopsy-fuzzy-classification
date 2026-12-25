@@ -1,0 +1,16 @@
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+data/
+*.csv
+!results/phase5.csv
+*.zip
+*.env
+*.log
+*.aux
+*.out
+*.toc
+*.nav
+*.snm
+.DS_Store

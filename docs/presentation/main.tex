@@ -1,0 +1,269 @@
+% Seventh-semester project presentation. Compile with pdfLaTeX twice
+% (or latexmk -pdf) so the outline and navigation links are populated.
+% No additional files are needed. The logo is optional.
+\documentclass[10pt,aspectratio=169]{beamer}
+\usetheme{Darmstadt}
+\usecolortheme{lily}
+\usefonttheme{professionalfonts}
+\setbeamertemplate{navigation symbols}{}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{times,graphicx,booktabs,hyperref}
+\definecolor{SOABlue}{RGB}{0,51,102}
+\definecolor{SOAGray}{RGB}{90,90,90}
+
+% Cover details. Leave any unneeded lines empty.
+\newcommand{\ProjectTitle}{Cervical Biopsy Classification Using Fuzzy Features}
+\newcommand{\DegreeName}{B.Tech. in Computer Science \& Engineering}
+\newcommand{\UniversityName}{Siksha `O' Anusandhan (Deemed to be University)}
+\newcommand{\InstitutePlace}{Bhubaneswar, Odisha, India}
+\newcommand{\SubmissionMonthYear}{December 2026}
+\newcommand{\CenterName}{Centre for Data Science}
+\newcommand{\DepartmentName}{Department of Computer Science \& Engineering}
+\newcommand*{\StudentOne}{Anshuman Mohapatra}
+\newcommand*{\RollOne}{}
+\newcommand*{\StudentTwo}{Shiv Narayan Mishra}
+\newcommand*{\RollTwo}{}
+\newcommand*{\StudentThree}{Kabir Ananta Behera}
+\newcommand*{\RollThree}{}
+\newcommand*{\StudentFour}{Sitikanta Behera}
+\newcommand*{\RollFour}{}
+\newcommand*{\SupervisorName}{Dr. Avinash Samantra}
+\newcommand{\SupervisorDesignation}{Assistant Professor, Department of Computer Science \& Engineering}
+\newcommand{\LogoFile}{SOA-PNG.png}
+\newcommand{\studentline}[2]{\ifx#1\empty\else#1\ifx#2\empty\else\ (Regd. No. #2)\fi\par\fi}
+\newcommand{\key}[1]{\textcolor{SOABlue}{\textbf{#1}}}
+\newcommand{\source}[1]{\par\medskip{\scriptsize\color{SOAGray}\itshape #1\par}}
+\title{\ProjectTitle}
+\author{\StudentOne, \StudentTwo, \StudentThree, \StudentFour}
+\hypersetup{pdfsubject={Data Science Project, 7th Semester}}
+\setbeameroption{hide notes}
+\setbeamertemplate{footline}{%
+  \leavevmode\hbox{%
+  \begin{beamercolorbox}[wd=.8\paperwidth,ht=2.6ex,dp=1ex,leftskip=0.4cm]{author in head/foot}%
+    \scriptsize\ProjectTitle
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[wd=.2\paperwidth,ht=2.6ex,dp=1ex,rightskip=0.3cm]{author in head/foot}%
+    \scriptsize\insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}}%
+}
+\begin{document}
+
+% 1. The cover automatically accommodates a team of up to four students.
+\begin{frame}[plain]
+\centering
+\textit{Data Science Project (7th Semester)}\par\smallskip
+{\Large\bfseries\ProjectTitle\par}
+\medskip
+\ifx\StudentOne\empty
+  {\small\DegreeName\par}
+\else
+  {\scriptsize\textit{Submitted by}\par}
+  {\footnotesize
+    \studentline{\StudentOne}{\RollOne}
+    \studentline{\StudentTwo}{\RollTwo}
+    \studentline{\StudentThree}{\RollThree}
+    \studentline{\StudentFour}{\RollFour}}
+\fi
+\ifx\SupervisorName\empty\else
+  \smallskip{\scriptsize\textit{Supervised by}\par}
+  \key{\SupervisorName}\par
+  {\small\color{SOAGray}\SupervisorDesignation\par}
+\fi
+\medskip
+\IfFileExists{\LogoFile}{\includegraphics[width=.1\textwidth,height=1.15cm,keepaspectratio]{\LogoFile}\par\smallskip}{\medskip}
+{\small
+\textbf{\CenterName}\\
+\textbf{\DepartmentName}\\
+\textbf{\UniversityName}\\
+\InstitutePlace\par}
+\medskip{\small\textit{\SubmissionMonthYear}\par}
+\note{We asked how much information a questionnaire alone offers about the biopsy result already in a record.}
+\end{frame}
+
+% 2
+\begin{frame}{Outline}
+\tableofcontents
+\end{frame}
+
+% 3
+\section{Introduction}
+\begin{frame}{Introduction}
+\key{Can questionnaire responses help identify records with a positive cervical biopsy?}
+\medskip
+\begin{itemize}\setlength{\itemsep}{6pt}
+\item We removed 23 duplicate rows from the 858 records in the UCI Cervical Cancer (Risk Factors) dataset.
+\item Of the 835 remaining records, \textbf{54 had positive biopsy results} (6.47\%) and 781 had negative results.
+\item We used 20 history variables, including age, pregnancies and smoking history. We excluded screening results and diagnosis fields.
+\end{itemize}
+\medskip
+A classifier that always predicts a negative result would achieve \key{93.5\% accuracy} and miss every positive case.
+\source{\href{https://doi.org/10.24432/C5Z310}{Fernandes, Cardoso and Fernandes (2017), UCI Machine Learning Repository}. Project data audit, Phase 3.}
+\note{The outcome is the recorded biopsy label. This study cannot predict future cancer incidence. The project removed duplicates across the full source rows.}
+\end{frame}
+
+% 4
+\section{Literature Review}
+\begin{frame}{Literature Review}
+\begin{itemize}\setlength{\itemsep}{9pt}
+\item \key{Incomplete histories.} \href{https://doi.org/10.1007/978-3-319-58838-4_27}{Fernandes et al. (2017)} studied transfer learning for cervical screening when only some information is available.
+\item \key{Rare positive outcomes.} \href{https://doi.org/10.1371/journal.pone.0118432}{Saito and Rehmsmeier (2015)} showed why precision and recall matter when one class is much smaller than the other.
+\item \key{Our starting point.} In our earlier experiments, a four-rule neuro-fuzzy model overfit. Its mean training AUC was 0.858, compared with 0.515 on held-out folds.
+\end{itemize}
+\medskip
+We therefore tested a simpler fuzzy model with fixed membership functions.
+\source{Fernandes et al. (2017), pp. 243--250. Saito and Rehmsmeier (2015), PLOS ONE. Project Phase 3, Section 6.}
+\note{The earlier Takagi--Sugeno--Kang model learned 244 parameters. The Phase 3 audit used four repetitions of five folds. These figures are within-fold averages. The later comparisons pool predictions across each repeat.}
+\end{frame}
+
+% 5
+\section{Research Objectives}
+\begin{frame}{Research Objectives}
+\begin{enumerate}\setlength{\itemsep}{10pt}
+\item \key{Fuzzy classification}\\
+Does random forest imputation improve ranking over median and mode imputation? Can recalibration improve the predicted probabilities?
+\item \key{Similarity to positive and negative records}\\
+Does accounting for correlations between features improve a classifier that compares each record with the two group averages?
+\item \key{Gradient boosting}\\
+Can shallow trees that handle missing values directly outperform the fuzzy models on the same validation folds?
+\end{enumerate}
+\note{The three models answer separate questions. The first uses a random forest only to fill missing values. The third predicts the label directly with boosted trees.}
+\end{frame}
+
+% 6
+\section{Methodology}
+\begin{frame}{Methodology Overview}
+\key{How the fuzzy classifier uses a questionnaire}
+\begin{itemize}\setlength{\itemsep}{4pt}
+\item We used the training data to fill gaps and standardize 11 numerical variables.
+\item For each variable, three Gaussian functions measure how close its value is to the 20th, 50th and 80th percentiles of the training data.
+\end{itemize}
+\[
+  \mu_k(x)=\exp\!\left[-\frac{(x-c_k)^2}{2\sigma^2}\right],
+  \qquad c_k\in\{Q_{20},Q_{50},Q_{80}\}.
+\]
+\begin{itemize}\setlength{\itemsep}{4pt}
+\item \key{RF42} uses 33 membership values and 9 binary fields. \key{RF45} adds flags for missing smoking, hormonal contraception and IUD responses.
+\item Regularized logistic regression converts these features into a probability of a positive biopsy result.
+\end{itemize}
+\note{RF means random forest imputation. In standardized units the width is the larger of half the distance from the 20th to the 80th percentile and 0.5. RF45 supplies flags to both the imputer and classifier. Source: Phase 5 source appendix, rfprep and ridge.}
+\end{frame}
+
+% 7
+\begin{frame}{Validation and Evaluation Metrics}
+\key{Five-fold cross-validation, repeated 20 times}
+\begin{itemize}\setlength{\itemsep}{4pt}
+\item We trained on four folds and scored the fifth. Each fold kept a similar proportion of positive records.
+\item We fitted preprocessing on training records only. Calibration used three inner folds within each training set.
+\item We pooled all 835 held-out predictions in each repeat, calculated each metric and averaged the 20 results.
+\end{itemize}
+\medskip
+\begin{tabular*}{\linewidth}{@{}l@{\extracolsep{\fill}}l@{}}
+\toprule
+\textbf{Metric} & \textbf{What it measures} \\
+\midrule
+ROC-AUC & How often a positive record ranks above a negative one \\
+Average precision & Precision across levels of recall \\
+Brier score & Mean squared error of the predicted probabilities \\
+\bottomrule
+\end{tabular*}
+\note{Each repeat reuses the same 54 positive records. We used stratified splits with seed 42. The supplementary Pearson experiment with random forest imputation covered four repeats. Sources: Phase 5 handoff and Phase 6 report, Section 2.}
+\end{frame}
+
+% 8
+\section{Results}
+\begin{frame}{Results on All 835 Records}
+\small
+Higher ROC-AUC and average precision are better. Lower Brier scores are better.\par
+\medskip
+\renewcommand{\arraystretch}{1.13}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+\textbf{Model} & \textbf{ROC-AUC} & \textbf{Average precision} & \textbf{Brier score}\\
+\midrule
+Fuzzy baseline with median and mode & 0.6250 & 0.1196 & 0.06031\\
+RF42 & 0.6554 & 0.1434 & 0.05920\\
+RF45 & 0.6590 & 0.1381 & 0.05945\\
+Gradient boosting & 0.6625 & 0.1279 & 0.05916\\
+Bayesian fuzzy model (C4) & 0.6681 & 0.1437 & 0.05980\\
+C5 (intercept calibration) & 0.6681 & 0.1437 & 0.05916\\
+C6 (intercept and slope calibration) & 0.6642 & 0.1397 & \key{0.05904}\\
+\bottomrule
+\end{tabular*}\par
+\medskip
+\key{Random forest imputation raised AUC by 0.0304} over the baseline. Flags for missing responses added 0.0036 to AUC but reduced average precision.
+\source{Project Phases 5 and 6. Each value averages 20 repeats on the full cohort.}
+\note{C4 removes duplicate Gaussian columns and averages posterior predictions using a Laplace approximation. C5 corrects the intercept and C6 adjusts the slope as well. C4 and C5 round to the same AUC, from 0.668077 and 0.668115. The nominal paired 95 percent interval for the C4 minus RF45 AUC difference was -0.0042 to +0.0227.}
+\end{frame}
+
+% 9
+\section{Discussion}
+\begin{frame}{Discussion}
+\key{Missing responses affected the comparison}
+\par\smallskip
+All 103 records missing hormonal contraception history had negative biopsy results. Excluding them left all 54 positive records in the analysis.
+\smallskip
+\begin{center}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+\textbf{Evaluation} & \textbf{RF45 AUC} & \textbf{Boosting AUC}\\
+\midrule
+Full cohort (835 records) & 0.6590 & 0.6625\\
+Same predictions, documented histories only (732) & 0.6147 & 0.6202\\
+Retraining on documented histories (732) & 0.6237 & 0.6542\\
+\bottomrule
+\end{tabular}
+\end{center}
+\key{Pearson correlations improved the distance model in four repeats}
+\par\smallskip
+Using each group's correlations raised the distance model's AUC from 0.5935 to 0.6379. RF45 reached 0.6519 on the same four repeats.
+\source{Project Phases 3 and 5, 20 repeats for the table. Pearson cohort experiment, four repeats with random forest imputation.}
+\note{Rescoring changes which records we evaluate. Retraining also changes which records we use to fit the model. We do not know why those histories were missing. The Pearson experiment used separate correlation matrices for the two groups. Adding the distances to RF45 yielded 0.6464.}
+\end{frame}
+
+% 10
+\section{Conclusion}
+\begin{frame}{Conclusion and Future Work}
+\key{What the study established}
+\begin{itemize}\setlength{\itemsep}{5pt}
+\item Random forest imputation produced the largest improvement in the fuzzy model's ranking. Recalibration mainly improved probability estimates.
+\item Of the 54 positive records, \textbf{23 never ranked in the top 20\% with RF45} across 20 repeats. The evidence does not establish a clear winner.
+\end{itemize}
+\medskip
+\key{What comes next}
+\begin{itemize}\setlength{\itemsep}{5pt}
+\item Investigate whether incorporating Hinselmann, Schiller and Cytology results improves the detection of biopsy-positive cases missed by risk-factor-based classification.
+\item Test the fixed models on an independent cohort before drawing conclusions about clinical use.
+\end{itemize}
+\source{Project Phase 6, Sections 5--7, and RF45 held-out predictions across 20 repeats.}
+\note{The highest-scoring fifth contained 167 records each time. Fourteen positives appeared every time, 17 appeared in some repeats and 23 never appeared. Repeated evaluation on one cohort does not establish clinical utility.}
+\end{frame}
+
+% 11
+\section{References}
+\begin{frame}{References}
+\footnotesize
+\begin{enumerate}\setlength{\itemsep}{4pt}
+\item \key{Fernandes, Cardoso and Fernandes (2017).}
+\href{https://doi.org/10.24432/C5Z310}{Cervical Cancer (Risk Factors).} UCI Machine Learning Repository, dataset.
+\item \key{Fernandes, Cardoso and Fern\'andez (2017).}
+\href{https://doi.org/10.1007/978-3-319-58838-4_27}{Transfer learning with partial observability applied to cervical cancer screening.} \textit{Pattern Recognition and Image Analysis}, 243--250.
+\item \key{Zadeh (1965).}
+\href{https://doi.org/10.1016/S0019-9958(65)90241-X}{Fuzzy sets.} \textit{Information and Control}, 8(3), 338--353.
+\item \key{Stekhoven and B\"uhlmann (2012).}
+\href{https://doi.org/10.1093/bioinformatics/btr597}{MissForest---non-parametric missing value imputation for mixed-type data.} \textit{Bioinformatics}, 28(1), 112--118.
+\item \key{Saito and Rehmsmeier (2015).}
+\href{https://doi.org/10.1371/journal.pone.0118432}{The precision-recall plot is more informative than the ROC plot when evaluating binary classifiers on imbalanced datasets.} \textit{PLOS ONE}, 10(3), e0118432.
+\item \key{Van Calster et al. (2019).}
+\href{https://doi.org/10.1186/s12916-019-1466-7}{Calibration: the Achilles heel of predictive analytics.} \textit{BMC Medicine}, 17, 230.
+\end{enumerate}
+\end{frame}
+
+% 12
+\begin{frame}{}
+\begin{center}
+{\Huge Thank You}\\[6pt]
+Questions?
+\end{center}
+\end{frame}
+\end{document}

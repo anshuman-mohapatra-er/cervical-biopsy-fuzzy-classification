@@ -1,0 +1,850 @@
+% Seventh-semester report. Compile twice with pdfLaTeX. All figures and
+% references are embedded. The optional university logo is SOA-PNG.png.
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{times,graphicx,booktabs,array,amsmath,amssymb,setspace,titlesec,tikz}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\definecolor{ink}{RGB}{18,58,96}
+\definecolor{teal}{RGB}{0,108,104}
+\definecolor{slate}{RGB}{84,98,114}
+\setlength{\parindent}{1cm}
+\setlength{\parskip}{0pt}
+\setlength{\emergencystretch}{1em}
+\doublespacing
+\raggedbottom
+\titleformat{\section}{\normalfont\large\bfseries}{\thesection}{0.65em}{}
+\titleformat{\subsection}{\normalfont\large\bfseries}{\thesubsection}{0.65em}{}
+\titlespacing*{\section}{0pt}{13pt}{5pt}
+\titlespacing*{\subsection}{0pt}{10pt}{3pt}
+\newcommand{\ProjectTitle}{Cervical Biopsy Classification Using Fuzzy Features}
+\newcommand{\DegreeName}{B.Tech. in Computer Science \& Engineering}
+\newcommand{\Specialization}{Data Science}
+\newcommand{\UniversityName}{Siksha \textquoteleft O\textquoteright{} Anusandhan (Deemed to be University)}
+\newcommand{\InstitutePlace}{Bhubaneswar, Odisha, India}
+\newcommand{\SubmissionMonthYear}{December 2026}
+\newcommand{\CenterName}{Centre for Data Science}
+\newcommand{\DepartmentName}{Department of Computer Science \& Engineering}
+\newcommand{\SupervisorName}{Dr. Avinash Samantra}
+\newcommand{\StudentOne}{Anshuman Mohapatra}
+\newcommand{\RollOne}{}
+\newcommand{\StudentTwo}{Shiv Narayan Mishra}
+\newcommand{\RollTwo}{}
+\newcommand{\StudentThree}{Kabir Ananta Behera}
+\newcommand{\RollThree}{}
+\newcommand{\StudentFour}{Sitikanta Behera}
+\newcommand{\RollFour}{}
+\newcommand{\LogoFile}{SOA-PNG.png}
+% Confirmed individual contributions.
+\newcommand{\ContributionOne}{Dataset preparation, exploratory data analysis, missing-value investigation and implementation of Random Forest-based imputation.}
+\newcommand{\ContributionTwo}{Development of the Gaussian fuzzy classification framework, RF42 and RF45 model implementation, feature engineering and model optimization.}
+\newcommand{\ContributionThree}{Implementation of repeated stratified cross-validation, performance evaluation, probability calibration, error analysis and result visualization.}
+\newcommand{\ContributionFour}{Implementation of Pearson correlation-based cohort similarity, distance-based classification and comparative gradient boosting experiments.}
+\hypersetup{pdftitle={\ProjectTitle},pdfauthor={\StudentOne, \StudentTwo, \StudentThree, \StudentFour},pdfsubject={Seventh Semester Data Science Project Report}}
+\newcommand{\doilink}[1]{\href{https://doi.org/#1}{doi:\,#1}}
+\newenvironment{tabblock}[1]{\par\medskip\begingroup\singlespacing\small\centering
+\refstepcounter{table}\textbf{Table \thetable.} #1\par\smallskip
+\renewcommand{\arraystretch}{1.28}}{\par\endgroup\medskip}
+\newcommand{\figtext}[1]{\par\smallskip\refstepcounter{figure}{\small\noindent\textbf{Figure \thefigure.} #1\par}}
+\newcommand{\person}[2]{\textbf{#1}\par}
+\usetikzlibrary{arrows.meta}
+\newcommand{\SupervisorDesignation}{Assistant Professor}
+\newcommand{\SupervisorDept}{Department of Computer Science \& Engineering}
+\renewcommand{\contentsname}{CONTENTS}
+\setcounter{tocdepth}{2}
+% Mean curves calculated from paired, held-out predictions on 20 repeats.
+\newcommand{\Baseroc}{(0.00000,0.00000) (0.00500,0.00556) (0.01000,0.01852) (0.01500,0.03889) (0.02000,0.05463) (0.02500,0.06944) (0.03000,0.07778) (0.03500,0.10185) (0.04000,0.12407) (0.04500,0.13611) (0.05000,0.14630) (0.05500,0.15741) (0.06000,0.16944) (0.06500,0.18148) (0.07000,0.20093) (0.07500,0.21111) (0.08000,0.22500) (0.08500,0.23241) (0.09000,0.23889) (0.09500,0.24630) (0.10000,0.25741) (0.10500,0.26481) (0.11000,0.27130) (0.11500,0.28056) (0.12000,0.28704) (0.12500,0.29444) (0.13000,0.31389) (0.13500,0.32593) (0.14000,0.33611) (0.14500,0.34074) (0.15000,0.34630) (0.15500,0.35093) (0.16000,0.35463) (0.16500,0.36389) (0.17000,0.37037) (0.17500,0.37500) (0.18000,0.38426) (0.18500,0.38889) (0.19000,0.39815) (0.19500,0.40648) (0.20000,0.41204) (0.20500,0.41759) (0.21000,0.42222) (0.21500,0.42407) (0.22000,0.43333) (0.22500,0.44074) (0.23000,0.44444) (0.23500,0.45185) (0.24000,0.46296) (0.24500,0.46481) (0.25000,0.46944) (0.25500,0.47778) (0.26000,0.48148) (0.26500,0.48519) (0.27000,0.49259) (0.27500,0.49537) (0.28000,0.50093) (0.28500,0.50741) (0.29000,0.51481) (0.29500,0.51852) (0.30000,0.52315) (0.30500,0.52870) (0.31000,0.53241) (0.31500,0.53889) (0.32000,0.53981) (0.32500,0.54352) (0.33000,0.54815) (0.33500,0.55556) (0.34000,0.56019) (0.34500,0.56481) (0.35000,0.56852) (0.35500,0.57130) (0.36000,0.57685) (0.36500,0.58056) (0.37000,0.58519) (0.37500,0.58889) (0.38000,0.59537) (0.38500,0.59907) (0.39000,0.60185) (0.39500,0.60278) (0.40000,0.60833) (0.40500,0.61111) (0.41000,0.61667) (0.41500,0.61944) (0.42000,0.62222) (0.42500,0.62500) (0.43000,0.62778) (0.43500,0.63056) (0.44000,0.63704) (0.44500,0.64074) (0.45000,0.64722) (0.45500,0.65000) (0.46000,0.65093) (0.46500,0.65370) (0.47000,0.65926) (0.47500,0.66204) (0.48000,0.66667) (0.48500,0.66759) (0.49000,0.67500) (0.49500,0.68056) (0.50000,0.68426) (0.50500,0.68704) (0.51000,0.68889) (0.51500,0.68981) (0.52000,0.69074) (0.52500,0.69167) (0.53000,0.69352) (0.53500,0.70000) (0.54000,0.70185) (0.54500,0.70833) (0.55000,0.71389) (0.55500,0.71759) (0.56000,0.71944) (0.56500,0.72593) (0.57000,0.72870) (0.57500,0.73056) (0.58000,0.73333) (0.58500,0.73704) (0.59000,0.74259) (0.59500,0.74537) (0.60000,0.74815) (0.60500,0.74815) (0.61000,0.74907) (0.61500,0.75278) (0.62000,0.75648) (0.62500,0.76019) (0.63000,0.76204) (0.63500,0.76296) (0.64000,0.76574) (0.64500,0.77130) (0.65000,0.77407) (0.65500,0.77870) (0.66000,0.78056) (0.66500,0.78056) (0.67000,0.78241) (0.67500,0.78426) (0.68000,0.78611) (0.68500,0.78704) (0.69000,0.78889) (0.69500,0.78981) (0.70000,0.79352) (0.70500,0.79352) (0.71000,0.79722) (0.71500,0.79907) (0.72000,0.80185) (0.72500,0.80370) (0.73000,0.80741) (0.73500,0.80926) (0.74000,0.81111) (0.74500,0.81296) (0.75000,0.81389) (0.75500,0.81852) (0.76000,0.82037) (0.76500,0.82315) (0.77000,0.82407) (0.77500,0.82593) (0.78000,0.82685) (0.78500,0.83056) (0.79000,0.83241) (0.79500,0.83704) (0.80000,0.84074) (0.80500,0.84074) (0.81000,0.84074) (0.81500,0.84537) (0.82000,0.84537) (0.82500,0.84630) (0.83000,0.84630) (0.83500,0.84815) (0.84000,0.85093) (0.84500,0.85185) (0.85000,0.85648) (0.85500,0.85833) (0.86000,0.85926) (0.86500,0.86296) (0.87000,0.86481) (0.87500,0.86759) (0.88000,0.87037) (0.88500,0.87222) (0.89000,0.87407) (0.89500,0.87500) (0.90000,0.87963) (0.90500,0.88519) (0.91000,0.89074) (0.91500,0.89537) (0.92000,0.89815) (0.92500,0.90000) (0.93000,0.90556) (0.93500,0.91296) (0.94000,0.91944) (0.94500,0.92685) (0.95000,0.93148) (0.95500,0.93426) (0.96000,0.93981) (0.96500,0.94722) (0.97000,0.95463) (0.97500,0.96204) (0.98000,0.97222) (0.98500,0.97593) (0.99000,0.98519) (0.99500,0.99630) (1.00000,1.00000)}
+\newcommand{\Basepr}{(0.01852,0.20603) (0.03704,0.17348) (0.05556,0.17524) (0.07407,0.18542) (0.09259,0.18274) (0.11111,0.18358) (0.12963,0.18451) (0.14815,0.18823) (0.16667,0.17925) (0.18519,0.17855) (0.20370,0.17216) (0.22222,0.16903) (0.24074,0.16471) (0.25926,0.15927) (0.27778,0.15435) (0.29630,0.14757) (0.31481,0.14363) (0.33333,0.14426) (0.35185,0.14360) (0.37037,0.13894) (0.38889,0.13566) (0.40741,0.13018) (0.42593,0.12677) (0.44444,0.12400) (0.46296,0.11983) (0.48148,0.11856) (0.50000,0.11574) (0.51852,0.11081) (0.53704,0.10924) (0.55556,0.10706) (0.57407,0.10457) (0.59259,0.10066) (0.61111,0.09883) (0.62963,0.09478) (0.64815,0.09291) (0.66667,0.09131) (0.68519,0.08771) (0.70370,0.08570) (0.72222,0.08281) (0.74074,0.08215) (0.75926,0.07963) (0.77778,0.07758) (0.79630,0.07556) (0.81481,0.07361) (0.83333,0.07124) (0.85185,0.06807) (0.87037,0.06513) (0.88889,0.06508) (0.90741,0.06415) (0.92593,0.06400) (0.94444,0.06406) (0.96296,0.06437) (0.98148,0.06489) (1.00000,0.06525)}
+\newcommand{\Fuzzyroc}{(0.00000,0.00000) (0.00500,0.01111) (0.01000,0.03981) (0.01500,0.05185) (0.02000,0.07037) (0.02500,0.08333) (0.03000,0.10278) (0.03500,0.12037) (0.04000,0.14074) (0.04500,0.15463) (0.05000,0.16667) (0.05500,0.18611) (0.06000,0.19907) (0.06500,0.21204) (0.07000,0.22685) (0.07500,0.23981) (0.08000,0.25370) (0.08500,0.26389) (0.09000,0.27222) (0.09500,0.28056) (0.10000,0.29907) (0.10500,0.30463) (0.11000,0.31574) (0.11500,0.32870) (0.12000,0.34074) (0.12500,0.34444) (0.13000,0.35370) (0.13500,0.35833) (0.14000,0.36574) (0.14500,0.37500) (0.15000,0.38056) (0.15500,0.38704) (0.16000,0.39722) (0.16500,0.40370) (0.17000,0.40833) (0.17500,0.41296) (0.18000,0.42315) (0.18500,0.43056) (0.19000,0.44352) (0.19500,0.44815) (0.20000,0.45463) (0.20500,0.46204) (0.21000,0.47130) (0.21500,0.47222) (0.22000,0.47963) (0.22500,0.48148) (0.23000,0.48889) (0.23500,0.49074) (0.24000,0.49815) (0.24500,0.50185) (0.25000,0.50926) (0.25500,0.51111) (0.26000,0.52037) (0.26500,0.52222) (0.27000,0.52778) (0.27500,0.53333) (0.28000,0.53519) (0.28500,0.53889) (0.29000,0.54352) (0.29500,0.55093) (0.30000,0.55185) (0.30500,0.55741) (0.31000,0.55833) (0.31500,0.57315) (0.32000,0.57778) (0.32500,0.57963) (0.33000,0.58426) (0.33500,0.58519) (0.34000,0.58796) (0.34500,0.59537) (0.35000,0.60000) (0.35500,0.60185) (0.36000,0.60648) (0.36500,0.61019) (0.37000,0.61111) (0.37500,0.61389) (0.38000,0.61852) (0.38500,0.62222) (0.39000,0.62500) (0.39500,0.62870) (0.40000,0.63148) (0.40500,0.63611) (0.41000,0.63981) (0.41500,0.64537) (0.42000,0.64722) (0.42500,0.65185) (0.43000,0.65556) (0.43500,0.66019) (0.44000,0.66204) (0.44500,0.66944) (0.45000,0.67500) (0.45500,0.68241) (0.46000,0.68333) (0.46500,0.68519) (0.47000,0.68611) (0.47500,0.68704) (0.48000,0.68981) (0.48500,0.69537) (0.49000,0.69907) (0.49500,0.70185) (0.50000,0.70648) (0.50500,0.70741) (0.51000,0.71019) (0.51500,0.71111) (0.52000,0.71389) (0.52500,0.71389) (0.53000,0.71481) (0.53500,0.72037) (0.54000,0.72593) (0.54500,0.72963) (0.55000,0.73241) (0.55500,0.73426) (0.56000,0.73704) (0.56500,0.74074) (0.57000,0.74352) (0.57500,0.74537) (0.58000,0.74722) (0.58500,0.74722) (0.59000,0.75000) (0.59500,0.75185) (0.60000,0.75370) (0.60500,0.75556) (0.61000,0.75833) (0.61500,0.76296) (0.62000,0.76574) (0.62500,0.76667) (0.63000,0.76852) (0.63500,0.77222) (0.64000,0.77407) (0.64500,0.77593) (0.65000,0.77593) (0.65500,0.77963) (0.66000,0.78519) (0.66500,0.78889) (0.67000,0.79444) (0.67500,0.79630) (0.68000,0.79815) (0.68500,0.80000) (0.69000,0.80463) (0.69500,0.80741) (0.70000,0.80926) (0.70500,0.81296) (0.71000,0.81574) (0.71500,0.81759) (0.72000,0.81852) (0.72500,0.82130) (0.73000,0.82222) (0.73500,0.82500) (0.74000,0.83056) (0.74500,0.83333) (0.75000,0.83611) (0.75500,0.83889) (0.76000,0.84074) (0.76500,0.84352) (0.77000,0.84907) (0.77500,0.85185) (0.78000,0.85556) (0.78500,0.85741) (0.79000,0.86204) (0.79500,0.86935) (0.80000,0.87315) (0.80500,0.87870) (0.81000,0.88426) (0.81500,0.88796) (0.82000,0.89352) (0.82500,0.89815) (0.83000,0.90093) (0.83500,0.90463) (0.84000,0.90926) (0.84500,0.91296) (0.85000,0.91852) (0.85500,0.92778) (0.86000,0.93611) (0.86500,0.94630) (0.87000,0.95556) (0.87500,0.96481) (0.88000,0.97037) (0.88500,0.97593) (0.89000,0.97963) (0.89500,0.98333) (0.90000,0.98611) (0.90500,0.99352) (0.91000,0.99444) (0.91500,0.99630) (0.92000,0.99722) (0.92500,0.99815) (0.93000,0.99815) (0.93500,0.99815) (0.94000,0.99907) (0.94500,0.99907) (0.95000,0.99907) (0.95500,0.99907) (0.96000,1.00000) (0.96500,1.00000) (0.97000,1.00000) (0.97500,1.00000) (0.98000,1.00000) (0.98500,1.00000) (0.99000,1.00000) (0.99500,1.00000) (1.00000,1.00000)}
+\newcommand{\Fuzzypr}{(0.01852,0.31667) (0.03704,0.25231) (0.05556,0.23253) (0.07407,0.23513) (0.09259,0.22205) (0.11111,0.20614) (0.12963,0.20960) (0.14815,0.20683) (0.16667,0.20482) (0.18519,0.20084) (0.20370,0.19384) (0.22222,0.18959) (0.24074,0.19038) (0.25926,0.18193) (0.27778,0.18041) (0.29630,0.17809) (0.31481,0.17529) (0.33333,0.17092) (0.35185,0.16487) (0.37037,0.15653) (0.38889,0.15561) (0.40741,0.14891) (0.42593,0.14556) (0.44444,0.14186) (0.46296,0.14211) (0.48148,0.13652) (0.50000,0.13038) (0.51852,0.12391) (0.53704,0.12123) (0.55556,0.11826) (0.57407,0.11498) (0.59259,0.11124) (0.61111,0.10680) (0.62963,0.10356) (0.64815,0.10001) (0.66667,0.09790) (0.68519,0.09558) (0.70370,0.09197) (0.72222,0.08841) (0.74074,0.08501) (0.75926,0.08256) (0.77778,0.07898) (0.79630,0.07714) (0.81481,0.07578) (0.83333,0.07325) (0.85185,0.07253) (0.87037,0.07129) (0.88889,0.07075) (0.90741,0.07061) (0.92593,0.07079) (0.94444,0.07092) (0.96296,0.07115) (0.98148,0.07164) (1.00000,0.07117)}
+\begin{document}
+\pagenumbering{roman}
+\begin{titlepage}
+\centering\singlespacing
+\vspace*{0.6cm}
+{\Large\itshape Data Science Project Report (7th Semester)\par}
+\vspace{1.05cm}
+{\LARGE\bfseries Cervical Biopsy Classification\\[5pt]Using Fuzzy Features\par}
+\vspace{1.05cm}
+{\large\bfseries \DegreeName\par}
+\smallskip
+{\bfseries (Specialization: \Specialization)\par}
+\vspace{1cm}
+\textit{Submitted by}\par\medskip
+\begin{spacing}{1.35}
+\person{\StudentOne}{\RollOne}
+\person{\StudentTwo}{\RollTwo}
+\person{\StudentThree}{\RollThree}
+\person{\StudentFour}{\RollFour}
+\end{spacing}
+\vspace{0.85cm}
+\textit{Supervised by}\par\medskip
+{\large\bfseries \SupervisorName\par}
+\smallskip\SupervisorDesignation\par
+\SupervisorDept\par
+\vfill
+\IfFileExists{\LogoFile}{\includegraphics[width=3cm]{\LogoFile}\par\medskip}{}
+{\large\bfseries\CenterName\par\smallskip
+\DepartmentName\par\smallskip
+\UniversityName\par}
+\smallskip{\large\InstitutePlace\par}
+\vspace{0.85cm}
+{\large\SubmissionMonthYear\par}
+\vspace*{0.5cm}
+\end{titlepage}
+\setcounter{page}{2}
+
+\thispagestyle{empty}
+\section*{INDIVIDUAL CONTRIBUTIONS}
+\vspace{0.6cm}
+\begin{spacing}{1.14}
+\setlength{\tabcolsep}{9pt}
+\newcommand{\memberrow}[3]{\textbf{#1}\newline{\small #2} & \parbox[c]{\linewidth}{\raggedright\vspace{10pt}#3\par\vspace{10pt}}\\\hline}
+\noindent\begin{tabular}{|>{\raggedright\arraybackslash}m{4.65cm}|m{\dimexpr\linewidth-4.65cm-4\tabcolsep-3\arrayrulewidth\relax}|}
+\hline
+\rule[-7pt]{0pt}{22pt}\textbf{Name} & \textbf{Individual contribution}\\\hline
+\memberrow{\StudentOne}{\RollOne}{\ContributionOne}
+\memberrow{\StudentTwo}{\RollTwo}{\ContributionTwo}
+\memberrow{\StudentThree}{\RollThree}{\ContributionThree}
+\memberrow{\StudentFour}{\RollFour}{\ContributionFour}
+\end{tabular}
+\end{spacing}
+\vspace{0.55cm}
+\noindent\textbf{Common contribution}\par
+\noindent All team members contributed collaboratively to literature review, research discussions, experimental analysis, interpretation of results, preparation of the project report and final presentation.
+\clearpage
+\begingroup
+\setstretch{1.19}
+\tableofcontents
+\endgroup
+\clearpage
+\pagenumbering{arabic}
+\section*{ABSTRACT}
+\phantomsection\addcontentsline{toc}{section}{Abstract}
+We investigated how missing questionnaire responses affect the classification of recorded cervical biopsy results. The UCI Cervical Cancer (Risk Factors) dataset~\cite{uci} contained 835 distinct records after duplicate removal, including 54 positive biopsy labels. We converted numerical histories into Gaussian fuzzy features and fitted regularized logistic regression. We compared alternative ways to fill missing values, estimate probabilities and measure similarity between records.
+
+Across 20 repetitions of five-fold cross-validation, replacing median and mode imputation with random forest imputation raised the mean area under the receiver operating characteristic curve (ROC-AUC) from 0.6250 to 0.6554. Adding three missing-response indicators raised it to 0.6590 but reduced average precision. Recalibration of a Bayesian model reduced probability error with little change in ranking.
+
+All 103 records without a hormonal contraception history had negative labels. When we evaluated the same predictions on the remaining 732 records, the model with three indicators scored 0.6147. The comparison shows how strongly the composition of the evaluation group can affect the result. Independent validation remains necessary.
+
+\noindent\textit{Keywords.} Cervical biopsy, fuzzy membership, missing data, cross-validation, probability calibration.
+
+\section{INTRODUCTION}
+A questionnaire can record that someone has never smoked, or it can leave the smoking question unanswered. Replacing both entries with zero gives them the same meaning. Giving an unanswered question its own indicator creates a different risk. A model may learn how a particular hospital collected information.
+
+This project asks how far questionnaire and history variables alone can explain the recorded \textit{Biopsy} label. We exclude other screening results from the inputs. The study measures classification within one historical dataset and cannot estimate future cancer incidence.
+
+\clearpage
+\subsection{Why the Available Information Matters}
+Two studies can predict the same biopsy label and answer quite different questions. One might use a questionnaire taken when a person arrives at a clinic. Another might also use results from examinations conducted later. A higher score in the second study could reflect the extra information available to the model. The choice of inputs therefore forms part of the research question.
+
+Our starting point is the questionnaire. Imagine two otherwise similar records with blank entries for years of hormonal contraceptive use. In one record the respondent explicitly reported no use. In the other the entire question was unanswered. Assigning both records a duration of zero would erase that distinction. Conversely, giving the model an indicator for every unanswered question could encourage it to exploit local recording practices.
+
+The distinction matters because the project measures two kinds of performance. A ranking can be useful for studying which records concentrate near the top of a list. A probability estimate makes a stronger numerical claim. For example, a model may correctly order two groups while predicting twice the observed positive fraction in each. The order alone cannot reveal that error.
+
+\subsection{Scope of the Investigation}
+The unit of analysis is a retained questionnaire record. The study has no follow-up period from which to estimate future incidence. It also has no independent hospital cohort with which to test transfer across sites. We therefore use the results to compare modelling choices under a common evaluation procedure.
+
+Three comparisons organize the report. First, we change how the model fills missing entries while preserving the fuzzy representation. Second, we test whether similarity to known records or boosted trees offers an advantage over an additive classifier. Finally, we check how rankings and probabilities change when the composition of the evaluation group changes. Together these comparisons distinguish the contribution of the algorithm from the information supplied to it.
+
+\clearpage
+\section{LITERATURE REVIEW}
+\subsection{Cervical Screening Data and Study Design}
+The UCI Cervical Cancer (Risk Factors) dataset comes from Hospital Universitario de Caracas, Venezuela. It includes questionnaire responses, medical histories and the results of several examinations~\cite{uci}. A model that receives other examination results can use information that a questionnaire alone cannot supply. We therefore define the prediction task by specifying both the target and which inputs are available.
+
+Fernandes and colleagues investigated prediction across partially observed screening tasks. Their transfer learning method shared information between related models~\cite{transfer}. This project focuses on one label and a narrower question. When a response is missing, how much does the choice of replacement method change the ordering of records?
+
+Ijaz, Attique and Son studied the same source dataset with outlier detection, class balancing and a random forest classifier~\cite{ijaz}. Removing observations and oversampling the minority class change the examples used for training. We retained uncommon histories, removed only exact duplicate records and preserved the observed class frequencies. In our fuzzy models, a random forest estimates missing inputs and logistic regression estimates the outcome. Differences in training populations and predictor sets make a direct comparison of published accuracy values unreliable.
+
+\subsection{Fuzzy Membership and Missing Values}
+Zadeh introduced fuzzy sets to describe membership by degree~\cite{zadeh}. Two ages on opposite sides of a fixed cutoff can have similar degrees of membership in the same group. We use this property to represent continuous histories without imposing a sharp boundary.
+
+Stekhoven and B\"uhlmann developed MissForest for imputation of mixed data~\cite{forest}. Our implementation uses a related iterative procedure with regression forests and bounded estimates for binary responses. We compare it with median and mode replacement while holding the feature construction and classifier settings fixed. The comparison measures downstream prediction performance. We cannot measure the true imputation error for unanswered questions.
+
+\clearpage
+\subsection{Learning Rules, Filling Gaps and Combining Trees}
+Adaptive neuro-fuzzy inference systems allow a learning algorithm to tune the functions used in fuzzy rules~\cite{jang}. This flexibility is useful when there is enough evidence to distinguish several local relationships. In a small positive class, however, a rule may receive substantial support from only a few observations. A fixed set of membership functions gives a useful comparison because the labels no longer determine where each function peaks.
+
+Breiman's random forest combines predictions from randomized trees~\cite{breiman}. In an imputation task, a tree predicts a missing questionnaire field using the available fields. The outcome of interest for that tree might be years of exposure. The final classifier has a different task, estimating the biopsy label. Keeping the two tasks separate lets us ask which component benefits from an additional indicator.
+
+Gradient boosting fits a sequence of models that reduce a loss function~\cite{friedman}. The next tree responds to the errors of the existing ensemble. In this study, boosted trees predict the outcome directly and can learn how to route a missing response at a split. This gives a useful comparison with assigning a numerical estimate to each missing response before classification.
+
+\subsection{How Published Methods Inform the Comparisons}
+The distinction between model construction and model assessment is central to this study. Steyerberg and colleagues describe the complementary roles of discrimination, calibration and decision measures~\cite{steyerberg}. The Brier score measures the squared error of probability forecasts~\cite{brier}. Decision curve analysis instead assigns a relative cost to false positives at a specified threshold~\cite{vickers}.
+
+The same predicted probabilities can therefore support several evaluations. We compare them first as rankings, then as numerical estimates, and finally under illustrative selection rules. The last comparison is particularly sensitive to assumptions about costs. No threshold in this report represents an established clinical policy.
+
+\clearpage
+\subsection{Evaluation and Interpretability}
+Saito and Rehmsmeier showed why precision and recall deserve attention when positives are rare~\cite{saito}. In this cohort, the 781 negatives mean that a small false-positive rate can still produce many false positives. Average precision and the number of positives in the highest-scoring fifth therefore complement ROC-AUC.
+
+Van Calster and colleagues distinguish discrimination from calibration~\cite{cal}. A model can preserve the order of observations while assigning probabilities that are systematically too high. We evaluate both the ordering and the numerical predictions before and after calibration.
+
+Ayad and colleagues examined how explanations for cervical cancer risk predictions vary with the method and context~\cite{ayad}. Here we assess whether fitted coefficients keep their signs across different training folds. We also remove response indicators from individual steps of the model to see where they affect its predictions.
+
+\subsection{Research Gap}
+A higher score after adding missing-response indicators could reflect a more informative history or a pattern in how one clinic records answers. We separate these possibilities as far as the data allow by keeping the scores fixed while changing the evaluation group, then retraining the models on that group. This distinction follows the emphasis in TRIPOD+AI on describing the study population, data handling and evaluation design~\cite{tripod}.
+
+\section{RESEARCH OBJECTIVES}
+\begin{enumerate}
+\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}\setlength{\topsep}{1pt}
+\item Measure the separate effects of random forest imputation, missing-response indicators and probability calibration on the fuzzy classifier.
+\item Test whether correlations within each outcome group improve a classifier based on distance to typical positive and negative records.
+\item Compare fuzzy features with shallow boosted trees and determine how the results change when hormonal contraception history is documented.
+\end{enumerate}
+
+\clearpage
+\section{METHODOLOGY}
+\subsection{Gap Analysis and Problem Statement}
+An early four-rule Takagi--Sugeno--Kang model trained 244 parameters. In a four-repeat audit its mean training AUC was 0.858, but its mean held-out fold AUC was 0.515. This gap motivated a simpler design. We fixed the shape of each membership function before fitting the classifier, then changed one component at a time. The early audit used fold-level AUC, so its values serve as background rather than a direct comparison with the pooled results.
+
+\subsection{Data Collection, EDA and Pre-Processing}
+We started with 858 records and 36 columns~\cite{uci}. Removing 23 exact duplicate rows left 835 records. We treated question marks as missing and discarded an age at first intercourse if it exceeded the recorded age. Where both ages were valid, their difference gave years sexually active. We retained zero values for reported absence of an exposure.
+
+\begin{tabblock}{Missing responses in the cleaned data, by recorded biopsy label}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Question & Negative (781) & Positive (54) & Total (835)\\
+\midrule
+Intrauterine device (IUD) use & 109 & 3 & 112\\
+Hormonal contraception & 103 & 0 & 103\\
+Sexually transmitted diseases (STDs) & 98 & 2 & 100\\
+Number of pregnancies & 49 & 7 & 56\\
+Number of sexual partners & 24 & 1 & 25\\
+Smoking status & 12 & 1 & 13\\
+Age at first intercourse & 9 & 0 & 9\\
+\bottomrule
+\end{tabular*}
+\end{tabblock}
+
+\noindent A record may lack several responses. The 103 missing contraception histories were unusual because all belonged to the negative group. This observation prompted a separate analysis of the 732 records with a documented response, including those reporting no use.
+
+We excluded row identifiers, diagnosis fields and the screening variables \textit{Hinselmann}, \textit{Schiller} and \textit{Citology}. Only the outcome column supplied labels. We neither generated synthetic records nor used the labels to fill missing responses.
+
+\clearpage
+\subsection{Distribution of the Retained Histories}
+Before filling gaps, we examined the distribution of observed values. For each variable we calculated quartiles using only records with an answer to that question. A zero in the table represents a recorded value. The sample count shows how many records contributed to each summary.
+
+\begin{tabblock}{Observed questionnaire values before imputation}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Variable & Observed & 25th percentile & Median & 75th percentile\\
+\midrule
+Age in years & 835 & 21 & 26 & 32\\
+Number of partners & 810 & 2 & 2 & 3\\
+Age at first intercourse & 826 & 15 & 17 & 18\\
+Number of pregnancies & 779 & 1 & 2 & 3\\
+Years of smoking & 822 & 0 & 0 & 0\\
+Years of hormonal contraception & 732 & 0 & 0.5 & 3\\
+Years of IUD use & 723 & 0 & 0 & 0\\
+Number of STDs & 735 & 0 & 0 & 0\\
+Years sexually active & 826 & 4 & 8 & 14\\
+\bottomrule
+\end{tabular*}
+\end{tabblock}
+
+\noindent The middle half of recorded ages spans 21 to 32 years. In contrast, the three displayed quartiles for years of smoking and IUD use are all zero. A single summary such as the median would hide the difference between a field with many genuine zeros and a field with few observations.
+
+Across the 20 selected inputs, 185 records lacked at least one value. These comprised 175 negatives and 10 positives. Requiring a complete questionnaire would therefore reduce the sample to 650 records and leave only 44 positives. Retaining incomplete records preserves information about these ten positive outcomes.
+
+The 732-record analysis asks a narrower question. It requires an answer about hormonal contraception only. Other entries can still be missing and still require preprocessing. Confusing this group with complete records would change both the number of cases and the interpretation of the comparison.
+
+\clearpage
+\subsection{Input Features Used by Each Model}
+RF42 and RF45 start with all 20 fields below. The final column identifies the 13 fields supplied directly to histogram gradient boosting (HGB). The data type describes each field before imputation.
+
+\begin{tabblock}{Questionnaire and derived features in the history-only models}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llc@{}}
+\toprule
+Feature & Type & Used by HGB\\
+\midrule
+Age (years) & Numerical & Yes\\
+Number of sexual partners & Numerical & Yes\\
+Age at first intercourse (years) & Numerical & Yes\\
+Number of pregnancies & Numerical & Yes\\
+Years of smoking & Numerical & Yes\\
+Smoking exposure (packs/year) & Numerical & ---\\
+Years of hormonal contraceptive use & Numerical & Yes\\
+Years of IUD use & Numerical & Yes\\
+Number of STDs & Numerical & Yes\\
+Number of STD diagnoses & Numerical & ---\\
+Years sexually active & Numerical & ---\\
+\midrule
+Smoking status & Binary & Yes\\
+Hormonal contraceptive use & Binary & Yes\\
+IUD use & Binary & Yes\\
+History of STDs & Binary & Yes\\
+Condylomatosis & Binary & ---\\
+Vulvo-perineal condylomatosis & Binary & ---\\
+Syphilis & Binary & ---\\
+HIV & Binary & ---\\
+STD history response missing & Binary & Yes\\
+\bottomrule
+\end{tabular*}
+\end{tabblock}
+
+\noindent Two fields are derived. Years sexually active equals age minus age at first intercourse when both values are valid. The last indicator equals one if the general STD question was unanswered. A recorded negative answer therefore differs from a missing response.
+
+RF45 adds three further indicators for missing smoking, hormonal contraception and IUD responses. HGB retains the STD response indicator and handles missing values in its other inputs during tree fitting.
+\clearpage
+\subsection{Training and Validation Workflow}
+We assigned records to five folds while preserving the positive fraction as closely as possible. We used the same assignments for all models within a cohort. Each fold took one turn as the held-out set. Figure~1 traces one such split for the full cohort.
+
+\begin{singlespace}
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small,box/.style={draw=ink!65,fill=ink!3,inner sep=5pt,align=center,line width=.6pt},pathway/.style={-{Stealth[length=2mm]},line width=.75pt,draw=slate}]
+\node[box,text width=12.8cm] (all) at (0,0) {\textbf{835 records after duplicate removal}\\54 positive and 781 negative labels};
+\node[box,text width=8.6cm] (train) at (-2.1,-1.58) {\textbf{668 training records}\\Fit transformations within this split};
+\node[box,text width=3.2cm,fill=teal!5,draw=teal] (test) at (4.96,-1.58) {\textbf{167 held out}\\Set labels aside};
+\draw[pathway] (all.south -| train.north)--(train.north);
+\draw[pathway] (all.south -| test.north)--(test.north);
+\node[box,text width=3.92cm,minimum height=2.03cm] (fuzzy) at (-4.46,-3.72) {\textbf{Fuzzy features}\\Impute and scale\\Fit Gaussian functions\\Estimate probabilities};
+\node[box,text width=3.92cm,minimum height=2.03cm] (gb) at (.27,-3.72) {\textbf{Boosted trees}\\Select 13 histories\\Learn how to route\\missing responses};
+\draw[pathway] (train.south -| fuzzy.north)--(fuzzy.north);
+\draw[pathway] (train.south -| gb.north)--(gb.north);
+\node[box,text width=8.6cm] (fit) at (-2.1,-5.87) {\textbf{Apply each fitted model}\\Score the 167 held-out records};
+\draw[pathway] (fuzzy.south)--(fuzzy.south |- fit.north);
+\draw[pathway] (gb.south)--(gb.south |- fit.north);
+\draw[pathway] (test.south) |- (fit.east);
+\node[box,text width=12.8cm,fill=teal!5,draw=teal] (score) at (0,-7.51) {\textbf{Combine the five held-out sets}\\Compare 835 predictions with their labels and calculate the repeat's scores};
+\draw[pathway] (fit.south)--(fit.south |- score.north);
+\end{tikzpicture}
+\figtext{One outer split for the main comparison. Each repeat yields one held-out prediction per record per model. We average the resulting metrics across 20 repeats.}
+\end{singlespace}
+
+\noindent The calibration and similarity models require an additional safeguard. We divide the 668 training records into three inner folds and use the predictions or distances from these folds to fit the next step. The 167 outer records play no role in those estimates.
+
+We repeat the entire process on the 732 documented histories with new stratified splits. This allows a direct comparison with simply filtering predictions from the original models.
+
+\noindent\textbf{Implementation.} The original notebook used Python 3.13.5, scikit-learn 1.8.0, NumPy 2.3.5, pandas 2.2.3 and SciPy 1.17.0. We used the saved fold assignments to match predictions by record, repeat and fold. For each complete full-cohort model, the resulting file contains $835\times20=16{,}700$ scores.
+
+\clearpage
+\subsection{From Adaptive Rules to Fixed Memberships}
+The original model allowed different rules to specialize in different parts of the input space. In a Takagi--Sugeno--Kang system, each rule has a firing strength and a local output. If rule $r$ gives output $f_r(x)$ with nonnegative firing strength $w_r(x)$, the normalized combination takes the following form when the total strength is positive.
+\[
+ F(x)=\sum_{r=1}^{4}\frac{w_r(x)}{\sum_{k=1}^{4}w_k(x)} f_r(x).
+\]
+The normalized weights determine how much influence each rule has on the result. If the first weight is close to one for most records, the other three rules have little influence. Counting four rules then overstates the diversity of behaviour in the fitted system.
+
+\subsubsection*{What the early runs revealed}
+In the initial three development folds, the mean training AUC was approximately 0.875 and the validation AUC approximately 0.495. One rule typically received about 96\% of the total firing weight. The later four-repeat audit also found a large training gap. These observations raised two separate concerns, concentration of rule weights and failure to generalize.
+
+The development experiments varied normalization and local rule structure. Other trials randomly suppressed rules during fitting, changed how missing inputs contributed to firing strength or pruned weak rules. A more even distribution of firing strengths did not reliably lead to higher held-out AUC. The experiments therefore could not attribute the performance gap solely to rule concentration.
+
+\subsubsection*{What changed in the reference model}
+The later classifier uses several overlapping functions for each numerical input but no longer needs to fit interacting rule antecedents. Training records determine the centres and widths without using the outcome. The outcome then informs the coefficients of a single regularized classifier. This separation also makes it possible to change the imputer without redesigning the membership functions.
+
+\clearpage
+\subsection{Fuzzy Features and Logistic Regression}
+The 11 numerical inputs cover age, partner count, age at first intercourse, pregnancies, years smoked, smoking intensity, years of hormonal contraception and IUD use, STD count, number of STD diagnoses and years sexually active. Nine indicators cover smoking, hormonal contraception, IUD use, STD history, four specific STD fields and an unanswered STD question.
+
+The baseline uses each training column's median for numerical entries and mode for binary entries. RF42 instead predicts missing values from other inputs using random forest regression with 20 trees, a minimum of three records per leaf and up to three imputation rounds. We constrain imputed binary values to $[0,1]$ and standardize each numerical variable using its training mean and standard deviation.
+
+For a standardized value $x$, the training quantiles $Q_{20}$, $Q_{50}$ and $Q_{80}$ define centres $c_k$. The common width for that variable has a lower bound of 0.5.
+\begin{equation}
+ \mu_k(x)=\exp\!\left[-\frac{(x-c_k)^2}{2\sigma^2}\right],\qquad
+ \sigma=\max\!\left(0.5,\frac{Q_{80}-Q_{20}}{2}\right).
+\end{equation}
+\begin{singlespace}
+\centering
+\begin{tikzpicture}[x=2cm,y=2.35cm,font=\small]
+\foreach \y in {0,0.5,1}{
+ \draw[black!18] (-3,\y)--(3,\y);
+ \node[left] at (-3,\y) {\y};}
+\foreach \x in {-3,-2,-1,0,1,2,3}
+ \node[below] at (\x,0) {$\x$};
+\draw[slate] (-3,1.05)--(-3,0)--(3,0);
+\draw[ink,thick,domain=-3:3,samples=80] plot (\x,{exp(-0.5*(\x+1)^2)});
+\draw[teal,thick,dashed,domain=-3:3,samples=80] plot (\x,{exp(-0.5*(\x)^2)});
+\draw[slate,thick,densely dotted,domain=-3:3,samples=80] plot (\x,{exp(-0.5*(\x-1)^2)});
+\foreach \x/\lab in {-1/20,0/50,1/80}{\node[above] at (\x,1) {$Q_{\lab}$};}
+\node[rotate=90] at (-3.55,.5) {Membership};
+\node at (0,-.35) {Standardized value};
+\end{tikzpicture}
+\figtext{Illustrative membership curves for centres $-1$, $0$ and $1$. At $x=0$, the middle membership is 1 and the other two are each approximately 0.61. Actual centres vary by feature and fold.}
+\end{singlespace}
+
+The resulting $11\times3+9=42$ features enter ridge logistic regression with $C=1$. RF45 adds indicators for unanswered smoking, hormonal contraception and IUD questions to both the imputer and the classifier. The forest estimates missing inputs. Logistic regression combines the resulting features to estimate the probability of a positive biopsy label.
+
+\clearpage
+\subsection{Building RF42 and RF45}
+For each numerical field, let $u$ denote the observed or imputed value. We subtract its training mean and divide by its training standard deviation before evaluating the three functions. If the training column is constant, the scaler uses a scale of one. The held-out records use the same transformation.
+\[
+ x=(u-\bar u_{\rm train})/s_{\rm train}.
+\]
+For illustration, take a training mean of 26 years and a standard deviation of eight years. An age of 34 becomes $x=1$. Suppose the standardized centres are $-1$, 0 and 1, with width one. The three memberships are then $e^{-2}$, $e^{-1/2}$ and 1, or approximately 0.135, 0.607 and 1. These values express closeness to each centre and need not add to one.
+
+\begin{tabblock}{Where the three missing-response indicators enter the pipeline}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Component & Median and mode & RF42 & RF45\\
+\midrule
+Fields available for imputation & 20 & 20 & 23\\
+Numerical fields transformed & 11 & 11 & 11\\
+Gaussian memberships & 33 & 33 & 33\\
+Existing binary fields & 9 & 9 & 9\\
+Additional indicators & 0 & 0 & 3\\
+Classifier inputs & 42 & 42 & 45\\
+\bottomrule
+\end{tabular*}
+\end{tabblock}
+
+\noindent The ninth existing indicator identifies an unanswered STD questionnaire. RF42 therefore already contains some information about nonresponse. RF45 tests the value of three additional indicators, which we construct before filling the missing values.
+
+The iterative imputer begins with column medians. Its regression forests can produce intermediate values for a binary field when individual trees disagree. We bound these estimates between zero and one. An estimate such as 0.4 remains a numerical input to the classifier. It does not turn an unknown answer into a verified positive or negative response.
+
+\clearpage
+\subsection{Repeated Features and Probability Calibration}
+Several histories contain so many zeros that their training quantiles coincide. For example, if all three centres are zero, a variable contributes the same Gaussian column three times. A ridge model can spread one effect across three coefficients, reducing its penalty. Removing the copies typically left 23 distinct membership columns and 12 other inputs. We fitted a new ridge model (C0) on this smaller set.
+
+For the Bayesian model, we standardized the reduced feature set and assigned independent zero-centred normal priors with standard deviations 0.35 for slopes and 2.5 for the intercept. We fitted the posterior mode and approximated the coefficient distribution near it with a Gaussian. Model C4 averages the predicted probabilities from 2,048 draws from this Laplace approximation.
+
+For a C4 probability $p$, we estimated a recalibrated probability $p^{*}$ using
+\begin{equation}
+ \log\frac{p^{*}}{1-p^{*}}=a+b\log\frac{p}{1-p}.
+\end{equation}
+Model C5 estimates the intercept $a$ with $b=1$. Model C6 also fits a nonnegative slope with a weak penalty towards one. We fitted each calibration using held-out predictions from three inner folds of the outer training set. Each inner fit repeated imputation and feature construction.
+
+\subsection{Alternative Classifiers}
+\textbf{Similarity to each outcome group.} We computed the mean feature vector for each class. Logistic regression used the two distances from each record to these means. We compared ordinary root mean square distance with a distance that accounts for correlations within each group. Three inner folds kept each training record out of its own reference group when computing its distances.
+
+\textbf{Histogram gradient boosting (HGB).} A separate model used a reduced set of 13 history variables and learned how to route missing values within each tree. We used depth two, 60 iterations, learning rate 0.05, a minimum leaf size of 30 and an L2 penalty of 5. This comparison changes both the inputs and the learning algorithm.
+
+\clearpage
+\subsection{Controlling the Effect of Repeated Columns}
+Two feature matrices can contain the same information and still give different fitted predictions. The reason is that regularization operates on the coefficients attached to the columns. We examined this effect before interpreting the change in performance after duplicate removal.
+
+For an input matrix with rows $z_i$ and observed outcomes $y_i$, logistic regression assigns probability $p_i$ to each row. The slope penalty in a ridge objective takes the form
+\[
+ -\sum_i\{y_i\log p_i+(1-y_i)\log(1-p_i)\}
+ +\frac{\lambda}{2}\sum_j\beta_j^2.
+\]
+The implementation also penalizes the intercept in the reference solver. The expression isolates the slope terms relevant to repeated columns.
+
+\subsubsection*{A worked example}
+Suppose a Gaussian column occurs three times and its combined coefficient is 0.9. A single column contributes $0.9^2=0.81$ to the sum of squared coefficients. Three copies can represent the same effect using coefficients of 0.3 each. Their combined contribution is only $3(0.3)^2=0.27$. The fitted score can remain identical while the penalty falls by two thirds.
+
+For $m$ identical columns with total coefficient $b$, the minimum sum of squares is $b^2/m$. The same issue arises in Bayesian regression. If the original coefficients have independent normal priors with variance $\tau^2$, their sum has variance $m\tau^2$. A collapsed column can preserve this variance by using prior standard deviation $\sqrt m\,\tau$.
+
+In the full cohort, AUC was 0.6656 with repeated columns and 0.6655 after collapsing them while preserving prior variance. Assigning the same prior to each distinct column gave 0.6681. The small shift therefore followed the change in regularization.
+
+\clearpage
+\subsection{Estimating Similarity Without Using the Test Labels}
+A record can appear artificially close to its own class if it contributes to the mean profile against which we measure its distance. This is a particular concern for the positive class. In a typical outer training fold, only about 43 positive records determine its centre.
+
+For each group $g$, let $m_g$ be the mean feature vector, $d$ the number of coordinates and $Q_g$ a weighting matrix. We calculate two distances for each feature vector $z$.
+\[
+ d_g(z)=\sqrt{\frac{(z-m_g)^{\mathsf T}Q_g(z-m_g)}{d}},
+ \qquad g\in\{0,1\}.
+\]
+With $Q_g=I$, the distance is the root mean square deviation across features. With the class-specific Pearson method, $Q_g=(0.5R_g+0.5I)^{-1}$, where $R_g$ is the training correlation matrix for the group. We set undefined off-diagonal correlations from constant columns to zero and retain ones on the diagonal.
+
+\subsubsection*{Constructing the training distances}
+We divide the outer training set into three parts. For each part, we estimate the imputations, membership functions, group means and correlation matrices on the other two parts. We then calculate both distances for the excluded part. Repeating this procedure produces a pair of distances for every training record without using its own label to form the reference profiles.
+
+Logistic regression learns how to combine the two distances. To score the outer validation records, we rebuild the reference profiles using the complete outer training set. A separate experiment appends standardized distances to the existing fuzzy inputs. This tests whether the distance calculation adds information that the original additive model failed to capture.
+
+These are supervised comparisons. The labels define the two reference groups, so the procedure differs from an unsupervised clustering algorithm.
+
+
+\clearpage
+\addtocontents{toc}{\protect\clearpage\protect\noindent\protect\textbf{CONTENTS (continued)}\protect\par}
+
+\section{RESULTS}
+\subsection{Experimental Setup}
+We used 20 repetitions of stratified five-fold cross-validation with seed 42. On the full cohort each fold held out 167 records while the other 668 supplied all fitted transformations and model parameters. We pooled the five held-out folds within a repeat, calculated each metric once and averaged the 20 results. The same 54 positives recur across repeats.
+
+Predicting every record as negative gives 93.53\% accuracy and finds no positives. ROC-AUC instead measures how often a positive outranks a negative, counting ties as half. Average precision (AP) summarizes precision as recall increases. The Brier score averages $(p-y)^2$ over predictions $p$ and labels $y$. Log loss penalizes confident mistakes especially heavily.
+
+\subsection{Result Analysis and Insights}
+\begin{tabblock}{Mean held-out scores for selected models on all 835 records}\label{fullmetrics}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Model & ROC-AUC $\uparrow$ & AP $\uparrow$ & Brier $\downarrow$ & Log loss $\downarrow$\\
+\midrule
+Median and mode baseline & 0.6250 & 0.1196 & 0.06031 & 0.23839\\
+RF42 & 0.6554 & 0.1434 & 0.05920 & 0.23180\\
+RF45 & 0.6590 & 0.1381 & 0.05945 & 0.23161\\
+Depth-two HGB & 0.6625 & 0.1279 & 0.05916 & 0.22946\\
+\midrule
+C0, ridge without duplicate features & 0.6640 & 0.1422 & 0.05920 & 0.23034\\
+C4, posterior average & 0.6681 & 0.1437 & 0.05981 & 0.23095\\
+C5, fitted intercept & 0.6681 & 0.1437 & 0.05916 & 0.22980\\
+C6, fitted intercept and slope & 0.6642 & 0.1397 & 0.05904 & 0.22901\\
+\bottomrule
+\end{tabular*}
+\par\smallskip\raggedright\footnotesize Arrows indicate the preferred direction. Scores are rounded after averaging. C4 and C5 differ by less than 0.00004 in AUC.
+\end{tabblock}
+
+\noindent Changing how we filled missing entries gave the largest single gain in the baseline comparison. RF42 gained 0.0304 in AUC and 0.0238 in AP. Adding three indicators then raised AUC by 0.0036 while lowering AP by 0.0053. Giving the indicators only to the classifier reproduced nearly all of that change. Giving them only to the imputer raised AUC by just 0.0004.
+
+The estimated AUC advantage of C4 over RF45 was 0.0091. Its paired 95\% bootstrap interval ranged from $-0.0042$ to $+0.0227$, leaving the ranking between them uncertain.
+
+\clearpage
+\subsection{Which Changes Improved the Ranking?}
+To separate the effects of missing responses, we supplied the three indicators to one component at a time. The classifier can use a flag even if the imputer has already assigned a plausible value to the unanswered question.
+
+\begin{tabblock}{Effect of changing the inputs to each component}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrr@{}}
+\toprule
+Indicators in imputer & Indicators in classifier & ROC-AUC & Change from RF42\\
+\midrule
+No & No (RF42) & 0.65542 & ---\\
+Yes & No & 0.65580 & $+0.00038$\\
+No & Yes & 0.65893 & $+0.00352$\\
+Yes & Yes (RF45) & 0.65897 & $+0.00355$\\
+\bottomrule
+\end{tabular*}
+\end{tabblock}
+
+\noindent Almost all of the observed increase remained when only the classifier received the indicators. The result suggests that the classifier used information about which questions were answered. It gives little evidence that the flags helped estimate the unanswered values more accurately.
+
+\subsubsection*{Does the order of averaging matter?}
+RF45 converts an imputed value into a membership score. A second experiment first computed the membership of each of the 20 tree predictions and then averaged those scores. The two calculations can differ because the Gaussian function is curved. Two estimates on opposite sides of its centre can have a mean exactly at the peak even when neither estimate is close to it.
+
+Averaging the memberships gave an AUC of 0.6563 and AP of 0.1369, compared with 0.6590 and 0.1381 for RF45. This additional calculation gave no observed improvement on either measure.
+
+\clearpage
+\subsection{How the Probability Estimates Changed}
+The observed positive fraction was $54/835=6.47\%$. Comparing this fraction with the mean prediction checks whether the model assigns too much or too little risk overall. A calibration slope near one is desirable because it indicates a suitable spread of predictions on the log-odds scale.
+
+\begin{tabblock}{From ridge regression to recalibration on the full cohort}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrr@{}}
+\toprule
+Fit & Main change & AUC & Mean risk & Slope & Brier score\\
+\midrule
+C0 & Distinct features & 0.6640 & 6.48\% & 0.684 & 0.05920\\
+C1 & Standardized inputs & 0.6403 & 7.02\% & 0.417 & 0.06260\\
+C2 & Stronger penalty & 0.6576 & 9.48\% & 0.808 & 0.06072\\
+C3 & Separate intercept prior & 0.6625 & 6.55\% & 0.621 & 0.05972\\
+C4 & Posterior averaging & 0.6681 & 7.75\% & 0.700 & 0.05981\\
+C5 & Intercept adjustment & 0.6681 & 6.12\% & 0.700 & 0.05916\\
+C6 & Intercept and slope & 0.6642 & 6.21\% & 0.945 & 0.05904\\
+\bottomrule
+\end{tabular*}
+\end{tabblock}
+
+\noindent C0 matched the average outcome frequency closely, yet its slope of 0.684 suggests that its predictions were too widely spread. C1 illustrates why scaling matters. Keeping the same penalty after rescaling inputs changes how strongly the model constrains each original feature.
+
+C2 reduced the inverse regularization parameter from 1 to 0.1225. Its penalty also pulled the intercept towards zero, which corresponds to a probability of one half. C3 allowed the intercept more freedom.
+
+C5 corrected most of the excess mean risk in C4. C6 also improved the spread. A common positive slope preserves ranking within a fold, but different folds learn different adjustments. Consequently the pooled AUC can change.
+
+\clearpage
+\subsection{How Missing Histories Affected Ranking}
+We first removed the 103 records with missing hormonal contraception histories from the evaluation while keeping the predictions fixed. We then repeated the entire training and validation procedure on the 732 remaining records. The first comparison changes only the records we score. The second also changes what the models learn.
+
+\begin{tabblock}{Mean ROC-AUC across 20 repeats under three evaluation conditions}\label{histories}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Evaluation & Records & RF42 & RF45 & HGB\\
+\midrule
+Full cohort & 835 & 0.6554 & 0.6590 & 0.6625\\
+Documented histories, original scores & 732 & 0.6252 & 0.6147 & 0.6202\\
+Documented histories, retrained & 732 & 0.6256 & 0.6237 & 0.6542\\
+\bottomrule
+\end{tabular*}
+\end{tabblock}
+
+\noindent All three rows include the same 54 positive records. For RF45, the drop in the second row can be explained by separating the 781 negatives into two groups. Using the original held-out scores, a positive outranked a negative with documented history in 61.47\% of comparisons. Against a negative with missing history, the corresponding figure was 95.04\%. Weighting the comparisons by the number of negatives gives
+\begin{equation}
+ \mathrm{AUC}_{\mathrm{RF45}}\simeq
+ \frac{678}{781}(0.6147)+\frac{103}{781}(0.9504)\simeq 0.6590.
+\end{equation}
+The second percentage describes comparisons against one group of negatives. That group contains no positives, so an AUC within the group alone is undefined. This decomposition shows why a change in the mix of records matters even when every model coefficient stays fixed.
+
+\subsection{Calibration and Probability Error}
+C4 assigned an average probability of 7.75\% against a positive rate of 6.47\%. The C5 intercept adjustment brought the mean to 6.12\%. Its Brier score fell by 0.000643, with a nominal paired 95\% interval for the change of $[-0.001240,-0.000073]$. C6 brought the calibration slope from 0.700 to 0.945, closer to the ideal value of one. Its lower average Brier score came with greater uncertainty about the size of the improvement.
+
+\clearpage
+\subsection{ROC and Precision--Recall Curves}
+The two curves in Figure~3 compare the median and mode baseline with RF45 on the same records. The ROC curve measures how much sensitivity the model gains as it allows more false positives. The precision--recall curve asks what fraction of the selected records are positive as the model identifies more of the 54 positive records.
+
+\begin{singlespace}
+\centering
+\begin{tikzpicture}[font=\small]
+\begin{scope}[x=6cm,y=4.8cm]
+\foreach \x in {0,0.25,0.5,0.75,1}{
+\draw[black!13] (\x,0)--(\x,1) (0,\x)--(1,\x);
+\node[below] at (\x,0) {\x};
+\node[left] at (0,\x) {\x};}
+\draw[slate] (0,1)--(0,0)--(1,0);
+\draw[slate,densely dotted] (0,0)--(1,1);
+\draw[slate,dashed,line width=1pt] plot coordinates {\Baseroc};
+\draw[teal,line width=1.25pt] plot coordinates {\Fuzzyroc};
+\node at (.5,-.17) {False-positive rate};
+\node[rotate=90] at (-.21,.5) {True-positive rate};
+\node[ink] at (.5,1.10) {\textbf{ROC}};
+\end{scope}
+\begin{scope}[xshift=8.05cm,x=6cm,y=12cm]
+\foreach \x in {0,0.25,0.5,0.75,1}{
+\draw[black!13] (\x,0)--(\x,.4);
+\node[below] at (\x,0) {\x};}
+\foreach \y in {0,0.1,0.2,0.3,0.4}{
+\draw[black!13] (0,\y)--(1,\y);
+\node[left] at (0,\y) {\y};}
+\draw[slate] (0,.4)--(0,0)--(1,0);
+\draw[slate,densely dotted] (0,.06467)--(1,.06467);
+\draw[slate,dashed,line width=1pt] plot coordinates {\Basepr};
+\draw[teal,line width=1.25pt] plot coordinates {\Fuzzypr};
+\node at (.5,-.068) {Recall};
+\node[rotate=90] at (-.19,.2) {Precision};
+\node[ink] at (.5,.44) {\textbf{Precision--recall}};
+\end{scope}
+\draw[teal,line width=1.25pt] (2,-1.45)--(2.8,-1.45) node[right,black]{RF45};
+\draw[slate,dashed,line width=1pt] (5.25,-1.45)--(6.05,-1.45) node[right,black]{Median and mode};
+\draw[slate,densely dotted] (10,-1.45)--(10.8,-1.45) node[right,black]{Chance reference};
+\end{tikzpicture}
+\figtext{Mean held-out curves over 20 repeats. The ROC plot uses a common false-positive grid. The precision plot starts at the first positive and uses 54 recall steps. The dotted references show random ranking and the observed positive rate of 6.47\%, respectively.}
+\end{singlespace}
+
+\begin{tabblock}{Mean outcomes when exactly 167 records rank in the top fifth}\label{topfifth}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Model & True positives & False positives & Missed positives & Precision & Recall\\
+\midrule
+Baseline & 21.20 & 145.80 & 32.80 & 12.69\% & 39.26\%\\
+RF42 & 24.15 & 142.85 & 29.85 & 14.46\% & 44.72\%\\
+RF45 & 23.15 & 143.85 & 30.85 & 13.86\% & 42.87\%\\
+C4   & 23.75 & 143.25 & 30.25 & 14.22\% & 43.98\%\\
+\bottomrule
+\end{tabular*}
+\end{tabblock}
+
+\noindent At this fixed capacity, RF42 identified an average of 2.95 more positives than the baseline. It also found one more positive than RF45 even though RF45 had a higher AUC. AUC considers every positive--negative pair, whereas the count here depends on which records cross one rank boundary. All four models missed more than half the positives at this boundary.
+\clearpage
+\subsection{Which Positive Records Ranked Highly?}
+We ranked all 835 held-out scores within each repeat and counted positives in the top fifth, or 167 records. RF45 captured between 21 and 27 positives per repeat, averaging 23.15 of 54. RF42 averaged 24.15 despite its slightly lower overall AUC. Figure~4 shows how often RF45 placed each positive record in the top fifth.
+
+\begin{singlespace}
+\centering
+\begin{tikzpicture}[x=2.1cm,y=.124cm,font=\small]
+\foreach \y in {0,5,10,15,20,25}{
+ \draw[black!15] (-.48,\y)--(5.48,\y);
+ \node[left] at (-.5,\y) {\y};}
+\foreach \x/\n/\lbl/\col in {0/23/0/ink,1/5/1--5/slate,2/3/6--10/slate,3/3/11--15/slate,4/6/16--19/slate,5/14/20/teal}{
+ \fill[\col] (\x-.29,0) rectangle (\x+.29,\n);
+ \node[above] at (\x,\n) {\bfseries\n};
+ \node[below] at (\x,0) {\lbl};}
+\node[rotate=90] at (-.97,12.5) {Positive records};
+\node at (2.5,-6) {Number of repeats in RF45's highest-scoring fifth};
+\end{tikzpicture}
+\figtext{Frequency of high rankings for the 54 positive records. Each record contributes to one bar. The two outer bars count records that never or always appeared in the highest-scoring fifth.}
+\end{singlespace}
+
+\noindent Fourteen positives reached the top fifth in all 20 repeats. Twenty-three never did. Repeating the split changed the ranking of some records but left a substantial group consistently below this illustrative cutoff. The cutoff has no established clinical role.
+
+\subsection{Persistent and Variable Misses}
+The 23 positives that never reached the cutoff accounted for $23\times20=460$ missed selections. Across the 20 repeats there were $54\times20=1{,}080$ opportunities to include a positive and $23.15\times20=463$ successful selections. Thus 460 of 617 misses, or 74.6\%, came from the same 23 records.
+
+The remaining 17 positives outside the two extreme groups moved across the boundary at least once. They accounted for 183 successful selections and 157 misses. A change in ranking near the cutoff could affect these records without helping the group that consistently fell below it. This distinction motivates tracking which records change position as well as counting the total number of positives selected.
+
+\clearpage
+\subsection{Does Similarity Add Information to the Fuzzy Model?}
+We compared the two distances on their own and as extra inputs to the fuzzy classifier. Each row below uses the same records and splits across all four columns. The number of completed repeats differs between imputation methods.
+
+\begin{tabblock}{Matched AUC results for the distance experiments}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrr@{}}
+\toprule
+Imputation & Cohort & Ordinary & Pearson & Fuzzy only & Fuzzy + Pearson\\
+\midrule
+Median and mode & Full & 0.6056 & 0.5974 & 0.6250 & 0.6120\\
+Median and mode & Restricted & 0.6014 & 0.6079 & 0.6223 & 0.6110\\
+Forest & Full & 0.5935 & 0.6379 & 0.6519 & 0.6464\\
+Forest & Restricted & 0.6135 & 0.6281 & 0.6291 & 0.6172\\
+\bottomrule
+\end{tabular*}
+\par\smallskip\raggedright\footnotesize Median and mode used 20 repeats. Forest imputation used four matched repeats. Restricted models were fitted again on the 732 records.
+\end{tabblock}
+
+\noindent On the full cohort with forest imputation, the improvement over ordinary distance was 0.0444. Its paired 95\% interval ran from 0.0034 to 0.0886. The corresponding gain on the restricted cohort was 0.0145, with an interval from $-0.0209$ to $0.0505$.
+
+The more relevant comparison for extending RF45 is the last pair of columns. Adding Pearson distances reduced full-cohort AUC by 0.0055 on average, with an interval from $-0.0155$ to $0.0057$. A better distance measure can still duplicate information that the fuzzy features already provide.
+
+The four-repeat RF45 value of 0.6519 is the appropriate reference here. Using the 20-repeat value of 0.6590 would mix a change in the model with a change in the evaluated splits.
+
+\clearpage
+\subsection{Model Interpretability}
+We refitted RF45 on each of the 100 outer training folds to inspect how consistently it used individual responses. For a feature vector $z$ and fitted coefficients $\beta$, the predicted probability is
+\begin{equation}
+ p(z)=\left[1+\exp\left(-\beta_0-\textstyle\sum_{j=1}^{45}\beta_j z_j\right)\right]^{-1}.
+\end{equation}
+A positive coefficient increases the fitted log odds when other features stay fixed. A negative coefficient decreases them. These coefficients describe the fitted model. They cannot establish how an individual's outcome would change if an exposure changed.
+
+\begin{tabblock}{RF45 coefficients across 100 training folds}\label{coeff}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Feature & Median & Middle 50\% of fits & Negative fits\\
+\midrule
+Smoking status & $0.163$ & $[-0.052,\phantom{-}0.263]$ & 34\\
+Hormonal contraception use & $0.271$ & $[\phantom{-}0.176,\phantom{-}0.370]$ & 2\\
+IUD use & $-0.209$ & $[-0.319,-0.097]$ & 93\\
+\midrule
+Smoking response missing & $0.235$ & $[\phantom{-}0.129,\phantom{-}0.320]$ & 20\\
+Contraception response missing & $-1.238$ & $[-1.358,-1.101]$ & 100\\
+IUD response missing & $0.271$ & $[-0.070,\phantom{-}0.383]$ & 33\\
+\bottomrule
+\end{tabular*}
+\par\smallskip\raggedright\footnotesize The middle 50\% spans the 25th to 75th percentiles. The training sets overlap, so these ranges describe variation across fits and cannot serve as independent confidence intervals.
+\end{tabblock}
+
+\noindent The contrast between the second and fifth rows is important. A reported history of hormonal contraception and a missing answer are separate inputs. The missing-answer coefficient was negative in every fit, consistent with the absence of positive labels in that group. The coefficients for missing smoking and IUD responses changed sign across folds.
+
+For example, the median coefficient of $-1.238$ corresponds to a fitted odds multiplier of $\exp(-1.238)\approx0.29$ when the other inputs are held fixed. This hypothetical change isolates the contribution of the flag. In an actual questionnaire, changing a response can also change several imputed values.
+
+\clearpage
+\subsection{Training Sample Size and Model Complexity}
+To test how the amount of training data affected the comparison, we retained 40\%, 60\%, 80\% or 100\% of each outer training fold using stratified sampling. The corresponding validation records stayed fixed. RF45 used $C=1$ throughout. We tested boosting with a fixed minimum of 30 records per leaf and with a minimum proportional to training size.
+
+\begin{tabblock}{Mean within-fold ROC-AUC by training size, averaged over 100 folds}\label{learning}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrrr@{}}
+\toprule
+Training records & Mean positives & RF45 & HGB, fixed leaf & HGB, scaled leaf\\
+\midrule
+267 & 17.2 & 0.6284 & 0.5553 & 0.5962\\
+400 & 26.0 & 0.6479 & 0.6010 & 0.6294\\
+534 & 34.2 & 0.6530 & 0.6449 & 0.6512\\
+668 & 43.2 & 0.6611 & 0.6696 & 0.6696\\
+\bottomrule
+\end{tabular*}
+\end{tabblock}
+
+\noindent With 267 training records, reducing the minimum leaf size closed part of the gap between boosting and RF45. At 668 records the two boosting settings coincide. The apparent advantage therefore depends on both the training size and how the model settings scale with it. The experiment does not establish what happens beyond 668 training records.
+
+Table~\ref{learning} averages AUC within individual validation folds. Table~\ref{fullmetrics} pools predictions across the five folds of each repeat before computing AUC. Pooling includes comparisons between scores from different fits, which explains why RF45 has two slightly different estimates at the full training size.
+
+\subsection{Additional Fuzzy Interactions}
+We tested whether selected pairs of features added information beyond their individual effects. The pairs combined age with hormonal contraception duration, partner count with STD history, and smoking duration with hormonal contraception duration. We removed the part of each product explained by the original features in the training fold and shrank its coefficient more strongly.
+
+Adding all three groups reduced the mean pooled AUC of the Bayesian model from 0.6681 to 0.6585. We retained the simpler additive model for the calibration comparison.
+
+\clearpage
+\subsection{How Precise Are the Model Comparisons?}
+Consider two models that score the same records. If a positive record is particularly difficult to rank, both models may score it poorly. Resampling the scores independently would lose this shared difficulty. We therefore kept the two sets of scores together for each record, including its predictions across repeats.
+
+For each bootstrap sample, we sampled 54 positive and 781 negative records with replacement within their respective groups. We calculated the difference in AUC on the same sampled records for both methods. A positive difference favours the first model.
+
+\begin{tabblock}{Paired differences in full-cohort AUC}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrr@{}}
+\toprule
+Comparison & Mean difference & 95\% interval\\
+\midrule
+C4 versus RF45 & $+0.0091$ & $[-0.0042,\;0.0227]$\\
+C4 versus C0 & $+0.0041$ & $[-0.0070,\;0.0144]$\\
+C4 versus depth-two HGB & $+0.0056$ & $[-0.0317,\;0.0454]$\\
+Tree membership averaging versus RF45 & $-0.0027$ & $[-0.0069,\;0.0012]$\\
+\bottomrule
+\end{tabular*}
+\end{tabblock}
+
+\noindent All four intervals include zero. The comparison with boosting is especially uncertain. Although C4 has a slightly higher mean AUC, the interval allows for an appreciable advantage in either direction. The results also do not establish equivalence, which would require specifying an acceptable difference in advance.
+
+These estimates describe variation among the records available for evaluation. A new hospital could have different questionnaire practices and different patient histories. Repeated splits of the same records cannot measure that source of variation.
+
+\clearpage
+\subsection{Review Capacity and Probability Thresholds}
+Selecting the top 167 records fixes the workload. Selecting every record above a probability threshold allows the workload to vary. The second approach depends on whether the probability estimates have a useful scale.
+
+For an illustrative threshold $t$, decision curve analysis~\cite{vickers} gives a false positive a weight of $t/(1-t)$ relative to a true positive. With $N$ records, the net benefit is
+\begin{equation}
+ \mathrm{NB}(t)=\frac{\mathrm{TP}}{N}-\frac{\mathrm{FP}}{N}\frac{t}{1-t}.
+\end{equation}
+
+\begin{tabblock}{Exploratory net benefit and average number selected by C5}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Threshold & C5 & HGB & Select all & Select none & C5 selected\\
+\midrule
+5\% & 0.02247 & 0.02076 & 0.01544 & 0 & 351.50\\
+10\% & 0.01027 & 0.00693 & $-0.03926$ & 0 & 131.35\\
+15\% & 0.00342 & 0.00018 & $-0.10039$ & 0 & 60.80\\
+\bottomrule
+\end{tabular*}
+\end{tabblock}
+
+\noindent At 10\%, C5 selected an average of 20.85 positives and 110.50 negatives. The weight is one ninth, so the net benefit is $(20.85-110.50/9)/835$, approximately 0.0103. The fractional counts arise from averaging across repeats.
+
+Raising the threshold from 5\% to 15\% reduced the number selected by about 291 records. The average number of positives selected also fell from 35.40 to 11.55. These examples illustrate the trade-off under specified weights. The dataset does not establish which trade-off would be acceptable in practice.
+
+\clearpage
+\subsection{Limitations and Ethical Considerations}
+All repeats reuse 54 positives from one hospital. The paired bootstrap resampled positive and negative records separately and kept each record's scores together. Its intervals omit uncertainty from refitting and repeated model selection. Exact duplicate removal does not establish that every remaining record represents a different individual.
+
+Excluding uncertain predictions can conceal errors. Keeping the 80\% of records with the narrowest probability intervals retained just 29.4 positives on average, compared with 43.1 under random retention. The apparent drop in error came at the cost of disproportionately excluding positives.
+
+Sexual and reproductive histories require restricted access and aggregate reporting. A future study should test for differences in error rates across groups. This dataset cannot justify giving someone lower priority because they declined to answer a question.
+
+\subsubsection*{Checks before evaluating another hospital}
+A validation team should first compare how each site records a negative answer, an unanswered question and a question that does not apply. Combining these states could change the meaning of a missing-response flag. A useful check would score the same records with RF42 and RF45, then compare changes in rank by response pattern.
+
+The team should freeze the feature definitions and model settings before inspecting outcomes. It should report calibration, the number selected and the number of missed positives separately for each site. Any later adjustment to the local outcome frequency should be evaluated on a separate sample. Small subgroup counts should be suppressed where disclosure could identify a participant.
+\clearpage
+
+\subsection{Findings by Research Objective}
+\begin{tabblock}{Evidence for the three objectives in Section~3}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}>{\raggedright\arraybackslash}p{.295\linewidth}>{\raggedright\arraybackslash}p{.65\linewidth}@{}}
+\toprule
+Research objective & Main finding\\
+\midrule
+1. Separate the effects of imputation, missing responses and calibration &
+Forest imputation raised AUC from 0.6250 to 0.6554. Adding three indicators raised it to 0.6590 but lowered average precision. Recalibrating C4 with C6 brought the calibration slope from 0.700 to 0.945.\\
+\midrule
+2. Test whether correlations improve similarity scores &
+Across four matched forest-imputation repeats, Pearson weighting raised the distance model's AUC from 0.5935 to 0.6379. Adding those distances to RF45 reduced its AUC from 0.6519 to 0.6464.\\
+\midrule
+3. Compare fuzzy models and boosting when histories are documented &
+With the same RF45 predictions, restricting evaluation to documented histories lowered AUC from 0.6590 to 0.6147. After retraining on those 732 records, HGB scored 0.6542, RF42 scored 0.6256 and RF45 scored 0.6237.\\
+\bottomrule
+\end{tabular*}
+\end{tabblock}
+
+\subsection{Model Selection by Task}
+\noindent\textbf{Ranking records.} C4 and C5 both reached 0.6681 AUC on the full cohort after rounding. The paired interval for C4 versus RF45 included zero. For documented histories, HGB led the three retrained models in Table~\ref{histories}.
+
+\noindent\textbf{Estimating probabilities.} C6 had the lowest observed Brier score (0.05904) and log loss (0.22901) in Table~\ref{fullmetrics}. Its small advantage over simpler models needs independent validation.
+
+\noindent\textbf{Reviewing 167 records.} RF42 captured the most positives among the four models in Table~\ref{topfifth}, averaging 24.15 of 54 per repeat. It still missed 29.85 positives on average. The review limit illustrates a workload constraint and has no established clinical role.
+\clearpage
+\section{CONCLUSION}
+Random forest imputation gave the largest improvement over the original fuzzy baseline. Adding three missing-response indicators raised overall AUC slightly but reduced average precision. RF42 found the most positives among the four models in Table~\ref{topfifth} at a fixed review capacity. Boosting ranked records best among the three models retrained on documented histories. No single method led on every measure.
+
+Recalibration improved probability estimates with little change in ranking. Correlation weighting helped one distance model over four repeats. The strong association between missing answers and negative labels limits how far these findings can generalize.
+
+\section{FUTURE DIRECTIONS}
+A separate study could ask whether the Hinselmann, Schiller and Cytology results help identify positives that history alone consistently misses. The first step is to verify when each result becomes available relative to biopsy. The current history-only model would remain the reference.
+
+Using identical held-out folds, we would add each test separately and then combine all three. At the same capacity of 167 records, we would count positives newly included and positives displaced. The difference gives the net change in detection. We would also compare calibration and average precision.
+
+The 23 positives that RF45 never placed in the top fifth provide a useful descriptive subgroup. Because we identified them using the current results, the main comparison must cover the entire cohort. An independent cohort would be needed to confirm any improvement.
+
+\clearpage
+\phantomsection\addcontentsline{toc}{section}{Bibliography}
+\renewcommand{\refname}{BIBLIOGRAPHY}
+\begin{spacing}{1.13}
+\begin{thebibliography}{99}
+\setlength{\itemsep}{5pt}
+\bibitem{uci} K. Fernandes, J. Cardoso, and J. Fernandes, “Cervical Cancer (Risk Factors),” UCI Machine Learning Repository, 2017. Dataset. \doilink{10.24432/C5Z310}.
+\bibitem{transfer} K. Fernandes, J. S. Cardoso, and J. Fern\'andez, “Transfer learning with partial observability applied to cervical cancer screening,” in \textit{Pattern Recognition and Image Analysis}, 2017, pp.~243--250. \href{https://doi.org/10.1007/978-3-319-58838-4_27}{doi:\,10.1007/978-3-319-58838-4\_27}.
+\bibitem{ijaz} M. F. Ijaz, M. Attique, and Y. Son, “Data-driven cervical cancer prediction model with outlier detection and over-sampling methods,” \textit{Sensors}, vol.~20, no.~10, art.~2809, 2020. \doilink{10.3390/s20102809}.
+\bibitem{zadeh} L. A. Zadeh, “Fuzzy sets,” \textit{Information and Control}, vol.~8, no.~3, pp.~338--353, 1965. \doilink{10.1016/S0019-9958(65)90241-X}.
+\bibitem{forest} D. J. Stekhoven and P. B\"uhlmann, “MissForest---non-parametric missing value imputation for mixed-type data,” \textit{Bioinformatics}, vol.~28, no.~1, pp.~112--118, 2012. \doilink{10.1093/bioinformatics/btr597}.
+\bibitem{jang} J.-S. R. Jang, “ANFIS: Adaptive-network-based fuzzy inference system,” \textit{IEEE Transactions on Systems, Man, and Cybernetics}, vol.~23, no.~3, pp.~665--685, 1993. \doilink{10.1109/21.256541}
+\bibitem{breiman} L. Breiman, “Random forests,” \textit{Machine Learning}, vol.~45, pp.~5--32, 2001. \doilink{10.1023/A:1010933404324}
+\bibitem{friedman} J. H. Friedman, “Greedy function approximation: A gradient boosting machine,” \textit{Annals of Statistics}, vol.~29, no.~5, pp.~1189--1232, 2001. \doilink{10.1214/aos/1013203451}
+\bibitem{steyerberg} E. W. Steyerberg \textit{et al.}, “Assessing the performance of prediction models: A framework for traditional and novel measures,” \textit{Epidemiology}, vol.~21, no.~1, pp.~128--138, 2010. \doilink{10.1097/EDE.0b013e3181c30fb2}
+\bibitem{brier} G. W. Brier, “Verification of forecasts expressed in terms of probability,” \textit{Monthly Weather Review}, vol.~78, no.~1, pp.~1--3, 1950.
+\bibitem{vickers} A. J. Vickers and E. B. Elkin, “Decision curve analysis: A novel method for evaluating prediction models,” \textit{Medical Decision Making}, vol.~26, no.~6, pp.~565--574, 2006. \doilink{10.1177/0272989X06295361}
+
+\bibitem{saito} T. Saito and M. Rehmsmeier, “The precision-recall plot is more informative than the ROC plot when evaluating binary classifiers on imbalanced datasets,” \textit{PLOS ONE}, vol.~10, no.~3, art.~e0118432, 2015. \doilink{10.1371/journal.pone.0118432}.
+\bibitem{cal} B. Van Calster \textit{et al.}, “Calibration: the Achilles heel of predictive analytics,” \textit{BMC Medicine}, vol.~17, art.~230, 2019. \doilink{10.1186/s12916-019-1466-7}.
+\bibitem{ayad} C. W. Ayad, T. Bonnier, B. Bosch, J. Read, and S. Parbhoo, “Which explanation makes sense? A critical evaluation of local explanations for assessing cervical cancer risk,” in \textit{Proc. 8th Machine Learning for Healthcare Conference}, 2023, vol.~219, pp.~31--49. \href{https://proceedings.mlr.press/v219/ayad23a.html}{PMLR 219}.
+\bibitem{tripod} G. S. Collins \textit{et al.}, “TRIPOD+AI statement: updated guidance for reporting clinical prediction models that use regression or machine learning methods,” \textit{BMJ}, vol.~385, art.~e078378, 2024. \doilink{10.1136/bmj-2023-078378}.
+\end{thebibliography}
+
+\section*{Project Data and Reproducibility}
+The executed \textit{Cervical Three-Track Research} notebook documents the cleaning and validation protocol. We used the Phase~5 predictions and the Pearson archive for the curves, rank counts and missing-history comparisons. The largest absolute difference between the 100 RF45 refits and the saved probabilities was $5.83\times10^{-6}$. Table~\ref{coeff} uses the refitted coefficients. Table~\ref{learning} uses the Phase~5 learning experiment.
+
+The calibration, interaction and uncertainty results come from the Phase~6 report of 6 December 2026. The complete Phase~6 prediction file was unavailable for an independent recalculation of all 20 repeats. The Pearson archive covers four matched random forest repeats and 20 repeats with median and mode imputation.
+\end{spacing}
+\end{document}
